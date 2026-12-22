@@ -1,0 +1,115 @@
+name: mealbridge
+
+services:
+  # INFRASTRUCTURE (DB & Cache)
+  mealbridge_db:
+    image: postgis/postgis:15-3.3
+    container_name: mealbridge_db
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-surplus_db}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-surplus_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      mealbridge_internal:
+        aliases:
+          - postgres
+
+  mealbridge_redis:
+    image: redis:alpine
+    container_name: mealbridge_redis
+    restart: always
+    command: redis-server --save "" --appendonly no --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      mealbridge_internal:
+        aliases:
+          - redis
+
+  mealbridge_pgadmin:
+    image: dpage/pgadmin4
+    container_name: mealbridge_pgadmin
+    profiles: ["tools"]
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@mealbridge.local}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-changeme}
+    ports:
+      - "5050:80"
+    depends_on:
+      mealbridge_db:
+        condition: service_healthy
+    networks:
+      - mealbridge_internal
+
+  # BACKEND (NestJS)
+  mealbridge_backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: dev
+    container_name: mealbridge_backend
+    ports:
+      - "3000:3000"
+    env_file: .env
+    environment:
+      DATABASE_HOST: mealbridge_db
+      DATABASE_PORT: 5432
+      REDIS_HOST: mealbridge_redis
+      REDIS_PORT: 6379
+    depends_on:
+      mealbridge_db:
+        condition: service_healthy
+      mealbridge_redis:
+        condition: service_healthy
+    # Mount volume for Hot Reloading
+    volumes:
+      - ./backend:/app/backend
+      - /app/backend/node_modules
+      - ./shared:/app/shared
+    networks:
+      - mealbridge_internal
+
+  # FRONTEND (React + Vite)
+  mealbridge_frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: dev
+    container_name: mealbridge_frontend
+    ports:
+      - "5173:5173"
+    env_file: .env
+    environment:
+      VITE_API_URL: http://localhost:3000
+    depends_on:
+      - mealbridge_backend
+    command: sh -c "npm install && npm run dev -- --host"
+    # Mount volume for Hot Reloading
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    networks:
+      - mealbridge_internal
+
+networks:
+  mealbridge_internal:
+    driver: bridge
+
+volumes:
+  postgres_data:
+    external: true
+    name: food-redistribution-platform_postgres_data

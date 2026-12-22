@@ -1,0 +1,10 @@
+<svg width="212" height="40" viewBox="0 0 212 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="1" y="1" width="38" height="38" rx="10" fill="#15803D" stroke="#4ADE80" stroke-opacity="0.28" stroke-width="1.25" />
+  <path d="M9.5 22.5C9.5 16.4 14.2 12 20 12C25.8 12 30.5 16.4 30.5 22.5" stroke="#F1F5F2" stroke-width="2.75" stroke-linecap="round" />
+  <path d="M7.5 22.5H32.5" stroke="#4ADE80" stroke-width="2.5" stroke-linecap="round" />
+  <circle cx="10.5" cy="22.5" r="2.1" fill="#F1F5F2" />
+  <circle cx="29.5" cy="22.5" r="2.1" fill="#F1F5F2" />
+  <path d="M12.5 26.8C15.5 29.5 24.5 29.5 27.5 26.8" stroke="#F1F5F2" stroke-width="2.4" stroke-linecap="round" stroke-opacity="0.92" />
+  <path d="M20 12C20 8.8 22.3 6.2 25.5 6C25.3 9.2 22.9 11.7 20 12Z" fill="#4ADE80" />
+  <text x="52" y="27" fill="#F1F5F2" font-family="Poppins, Inter, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Meal<tspan fill="#4ADE80">Bridge</tspan></text>
+</svg>
